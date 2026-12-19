@@ -1,0 +1,11 @@
+--- a/dsh-client-ui-workspace/src/client/index.ts
++++ b/dsh-client-ui-workspace/src/client/index.ts
+@@ -133,7 +133,7 @@
+  * declaration through `slots.inject()` instead of assuming order.
+  */
+ export const inject = ['contextMenus',
+-  'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.directoryPicker', 'layout', 'shortcuts', 'remoteAccess',
++  'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.directoryPicker', 'remote.session', 'layout', 'shortcuts', 'remoteAccess',
+ ]
+ 
+ /**

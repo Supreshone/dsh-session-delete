@@ -1,0 +1,150 @@
+--- a/dsh-api-session-controller/src/commands.ts
++++ b/dsh-api-session-controller/src/commands.ts
+@@ -1,3 +1,58 @@
++/** `dshHomePath` is provided on the Cordis context by app-boot and is not declared on `Context`. */
++function dshHome(ctx: Context, ...segments: string[]): string {
++  const provided = (ctx as { dshHomePath?: (...parts: string[]) => string }).dshHomePath
++  if (provided === undefined) throw new RemoteError('gateway/internal', 'dshHomePath service unavailable', {})
++  return provided(...segments)
++}
++
++/**
++ * Locate the backend-owned directory holding one Session's materialized artifacts.
++ * The resolved location must stay strictly inside the sessions root before removal.
++ * @param ctx - Host context carrying `dshHomePath`.
++ * @param stored - lightweight stat snapshot; absent or unmaterialized yields undefined.
++ * @returns the per-Session directory, or undefined when nothing is on disk.
++ */
++function sessionDeleteDirectory(
++  ctx: Context,
++  stored: { location?: { path: string } } | undefined,
++): string | undefined {
++  const logPath = stored?.location?.path
++  if (logPath === undefined) return undefined
++  const dir = resolve(dirname(logPath))
++  const root = resolve(dshHome(ctx, 'sessions'))
++  return dir.startsWith(root + sep) && basename(dir).length > 0 ? dir : undefined
++}
++
++/** @param path - candidate filesystem path. @returns whether the path currently exists. */
++async function pathExists(path: string): Promise<boolean> {
++  try {
++    await stat(path)
++    return true
++  } catch {
++    return false
++  }
++}
++
++/**
++ * Append one audit line for a completed session deletion; failures never reject the delete.
++ * @param ctx - Host context carrying `dshHomePath` and `logger`.
++ * @param entry - deleted Session identity, title, size, and removed directory.
++ */
++function appendSessionDeleteAudit(
++  ctx: Context,
++  entry: { time: string; sessionId: string; title: string; sizeBytes?: number; dir?: string },
++): void {
++  const file = dshHome(ctx, 'storages', 'session-delete', 'audit.jsonl')
++  void (async () => {
++    try {
++      await mkdir(dirname(file), { recursive: true })
++      await appendFile(file, JSON.stringify(entry) + '\n')
++    } catch (error) {
++      ctx.logger.warn(`session-controller: delete audit append failed: ${String(error)}`)
++    }
++  })()
++}
++
+ /** Session commands whose activation policy is explicit at each Remote method. */
+ 
+ import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+@@ -5,6 +60,8 @@
+ 
+ import { modelAvailable } from './catalog.ts'
+ import { randomUUID } from 'node:crypto'
++import { appendFile, mkdir, rm, stat } from 'node:fs/promises'
++import { basename, dirname, resolve, sep } from 'node:path'
+ import type { Context } from '@deepseek-ai/cordis'
+ import { brandString } from '@deepseek-ai/dsh-brand'
+ import type { Agent, ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
+@@ -39,6 +96,8 @@
+   SessionAttachmentRequest,
+   SessionAttachmentValue,
+   SessionCancelRequest,
++  SessionDeleteRequest,
++  SessionDeleteValue,
+   SessionCancelValue,
+   SessionCreateRequest,
+   SessionCreateValue,
+@@ -539,6 +598,70 @@
+     return { accepted: true }
+   }
+ 
++  /**
++   * Permanently delete one Session: archive-seal it (stops running work and pins the
++   * pre-step gate), settle cancellation, remove the materialized session directory,
++   * then two-clear bookkeeping (workspace record, registry sets) and notify clients.
++   * A filesystem failure rolls the Session back to merely archived.
++   * @param request - Session identity to delete permanently.
++   * @returns acknowledgement after the log directory and registrations are gone.
++   */
++  async delete(request: SessionDeleteRequest): Promise<SessionDeleteValue> {
++    const ctx = this.ctx
++    const registry = ctx.workspaceRegistry
++    const sessionId = request.sessionId
++    if (!ctx.remoteAccess.allows({ kind: 'session', id: sessionId })) {
++      throw new RemoteError('gateway/forbidden', `session "${sessionId}" access denied`, { sessionId })
++    }
++    const live = ctx.sessions.get(sessionId)
++    const stored = await ctx.get('sessionPersistence')?.stat(sessionId)
++    if (live === undefined && stored === undefined) {
++      throw new RemoteError('session/not-found', `session "${sessionId}" not found`, { sessionId })
++    }
++    const title = live === undefined
++      ? sessionId
++      : ctx.get('sessionTitle')?.get(live)?.title ?? sessionId
++    const sizeBytes = stored?.sizeBytes
++    // Durable seal: hides the row, drops pin, stops turn/jobs/schedule/subagents via
++    // `workspace/session-stop`, and blocks later model steps through ArchivedSessionGate.
++    await registry.archiveSession(sessionId, { stopActivity: true })
++    const stopDeadline = Date.now() + 5_000
++    while (ctx.agents.get(sessionId)?.status === 'running' && Date.now() < stopDeadline) {
++      await new Promise(done => setTimeout(done, 150))
++    }
++    await new Promise(done => setTimeout(done, 500))
++    // Physical delete first; bookkeeping last, so the seal covers the whole hazard window.
++    const dir = sessionDeleteDirectory(ctx, stored)
++    try {
++      if (dir !== undefined) {
++        await rm(dir, { recursive: true, force: true })
++        if (await pathExists(dir)) {
++          throw new Error(`session directory "${dir}" still exists after delete`)
++        }
++      }
++      await rm(dshHome(ctx, 'storages', 'session_projcache', 'sessions', `${sessionId}.json`), { force: true })
++    } catch (error) {
++      await registry.unarchiveSession(sessionId).catch(() => undefined)
++      appendSessionDeleteAudit(ctx, { time: new Date().toISOString(), sessionId, title, sizeBytes, dir, error: String(error) } as SessionDeleteAudit)
++      throw new RemoteError('session/delete-failed', `session "${sessionId}" delete failed: ${String(error)}`, { sessionId })
++    }
++    for (const workspace of registry.list()) {
++      if (!workspace.sessionIds.includes(sessionId)) continue
++      try {
++        await workspace.detachSession(sessionId)
++      } catch (error) {
++        console.warn(`session delete: detachSession failed:`, error)
++      }
++    }
++    // A still-resident entity stays archived: the pre-step gate seal is the only
++    // block against writes to the removed log until the next Host restart.
++    if (live === undefined) await registry.unarchiveSession(sessionId)
++    await registry.unpinSession(sessionId)
++    ctx.emit('api-session/removed', sessionId)
++    appendSessionDeleteAudit(ctx, { time: new Date().toISOString(), sessionId, title, sizeBytes, dir })
++    return { deleted: true }
++  }
++
+   private async resolveAgent(sessionId: SessionId): Promise<Agent> {
+     const found = await this.agents.resolveAgent(sessionId)
+     if ('error' in found) throw found.error

@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/en.json
++++ b/dsh-client-ui-workspace/locale/en.json
+@@ -1,5 +1,14 @@
+ {
+   "meta": {
+     "title": "ui-workspace"
+-  }
+-}
++  },
++  "menu.deleteSession": "Delete session",
++  "delete.session.title": "Delete session",
++  "delete.session.desc": "Permanently deletes the session log of “{title}”. This cannot be undone. Any running work will be stopped first.",
++  "delete.session.descCurrent": "Permanently deletes the session log of “{title}” and switches to a neighboring session. This cannot be undone. Any running work will be stopped first.",
++  "delete.session.action": "Delete",
++  "delete.session.pending": "Deleting session…",
++  "toast.sessionDeleted": "Session deleted",
++  "toast.sessionDeleteFailed": "Failed to delete session",
++  "toast.sessionDeleteFailedReason": "Failed to delete session: {reason}"
++}
+\ No newline at end of file

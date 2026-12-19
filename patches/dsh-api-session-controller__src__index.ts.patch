@@ -1,0 +1,44 @@
+--- a/dsh-api-session-controller/src/index.ts
++++ b/dsh-api-session-controller/src/index.ts
+@@ -38,6 +38,8 @@
+   SessionAttachmentRequest,
+   SessionAttachmentValue,
+   SessionCancelRequest,
++  SessionDeleteRequest,
++  SessionDeleteValue,
+   SessionCancelValue,
+   SessionControlFrame,
+   SessionCreateRequest,
+@@ -142,11 +144,13 @@
+     'llm',
+     'remoteAccess',
+     'sessions',
++    'sessionPersistence',
+     'sessionProjections',
+     'sessionQuery',
+     'typert',
+     'typertGateway',
+     'workspaceRegistry',
++    'dshHomePath',
+   ]
+ 
+   static Config: z<Config, ResolvedConfig> = z.object({
+@@ -519,6 +523,18 @@
+   @Remote('cancel')
+   cancel(request: SessionCancelRequest): SessionCancelValue {
+     return this.commands.cancel(request)
++  }
++
++  /**
++   * Permanently delete one Session: archive-seal first, stop its running work,
++   * remove the materialized log directory, then clear workspace and registry
++   * registrations and notify clients. A filesystem failure rolls back to archived.
++   * @param request - Session identity to delete permanently.
++   * @returns acknowledgement after the log directory and registrations are gone.
++   */
++  @Remote('delete')
++  delete(request: SessionDeleteRequest): Promise<SessionDeleteValue> {
++    return this.commands.delete(request)
+   }
+ 
+   /**

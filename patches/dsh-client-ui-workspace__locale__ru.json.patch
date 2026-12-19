@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/ru.json
++++ b/dsh-client-ui-workspace/locale/ru.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "Интерфейс выбора рабочего пространства",
+     "description": "Выберите рабочую область на боковой панели и страницу нового сеанса."
+-  }
+-}
++  },
++  "menu.deleteSession": "Удалить сеанс",
++  "delete.session.title": "Удалить сеанс",
++  "delete.session.desc": "Безвозвратно удаляет журнал сеанса «{title}». Это действие нельзя отменить. Текущая работа будет сначала остановлена.",
++  "delete.session.descCurrent": "Безвозвратно удаляет журнал сессии «{title}» и переключается на соседнюю сессию. Действие необратимо. Активная работа будет сначала остановлена.",
++  "delete.session.action": "Удалить",
++  "delete.session.pending": "Удаление сеанса…",
++  "toast.sessionDeleted": "Сеанс удалён",
++  "toast.sessionDeleteFailed": "Не удалось удалить сеанс",
++  "toast.sessionDeleteFailedReason": "Не удалось удалить сеанс: {reason}"
++}
+\ No newline at end of file

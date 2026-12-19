@@ -1,0 +1,67 @@
+--- a/dsh-api-session-controller/lib/typert.host.js
++++ b/dsh-api-session-controller/lib/typert.host.js
+@@ -52,6 +52,14 @@
+ const _deepseek_ai_dsh_api_session_controller_session_cancel_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_cancel_result$schema$value ??= z.object({
+   'accepted': z.literal(true).readonly(),
+ }))
++let _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema$value ??= z.object({
++  'sessionId': z.string().readonly(),
++}))
++let _deepseek_ai_dsh_api_session_controller_session_delete_result$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_delete_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_delete_result$schema$value ??= z.object({
++  'deleted': z.literal(true).readonly(),
++}))
+ let _deepseek_ai_dsh_api_session_controller_session_canOpenWorkspacePath_result$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_canOpenWorkspacePath_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_canOpenWorkspacePath_result$schema$value ??= z.boolean())
+ let _deepseek_ai_dsh_api_session_controller_session_control_result$schema$value
+@@ -1687,6 +1695,10 @@
+ }))
+ let _deepseek_ai_dsh_api_session_controller_session_cancel_parameter_0_strict$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_cancel_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_cancel_parameter_0_strict$schema$value ??= z.strictObject({
++  'sessionId': z.string().readonly(),
++}))
++let _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0_strict$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_delete_parameter_0_strict$schema$value ??= z.strictObject({
+   'sessionId': z.string().readonly(),
+ }))
+ let _deepseek_ai_dsh_api_session_controller_session_create_parameter_0_strict$schema$value
+@@ -1986,6 +1998,38 @@
+         jsonSchema: {"type":"object","properties":{"accepted":{"type":"boolean","const":true}},"required":["accepted"],"additionalProperties":true},
+       },
+       sourceLocation: {"file":"packages/api/session-controller/src/index.ts","line":520,"column":3},
++    },
++    'session/delete': {
++      service: 'sessionController',
++      description: 'Permanently delete one Session after archive-sealing it, stopping its work, and clearing registrations.',
++      invocation: { kind: 'direct' },
++      parameters: [
++        {
++          name: 'request',
++          description: 'Session identity to delete permanently.',
++          source: 'json',
++          codec: {
++            mode: 'strict',
++            typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionDeleteRequest',
++            create: _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema,
++            jsonSchema: {"type":"object","properties":{"sessionId":{"type":"string"}},"required":["sessionId"],"additionalProperties":true},
++          },
++          strictCodec: {
++            mode: 'strict',
++            typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionDeleteRequest',
++            create: _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0_strict$schema,
++            jsonSchema: {"type":"object","properties":{"sessionId":{"type":"string"}},"required":["sessionId"],"additionalProperties":false},
++          },
++        },
++      ],
++      result: {
++        mode: 'strict',
++        typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionDeleteValue',
++        create: _deepseek_ai_dsh_api_session_controller_session_delete_result$schema,
++        description: 'acknowledgement that the Session log and registrations were removed.',
++        jsonSchema: {"type":"object","properties":{"deleted":{"type":"boolean","const":true}},"required":["deleted"],"additionalProperties":true},
++      },
++      sourceLocation: {"file":"packages/api/session-controller/src/index.ts","line":530,"column":3},
+     },
+     'session/canOpenWorkspacePath': {
+       service: 'sessionController',

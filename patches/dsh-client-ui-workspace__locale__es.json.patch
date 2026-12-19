@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/es.json
++++ b/dsh-client-ui-workspace/locale/es.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "Interfaz de selección de espacio de trabajo",
+     "description": "Seleccione el espacio de trabajo en la barra lateral y en la página de nueva sesión."
+-  }
+-}
++  },
++  "menu.deleteSession": "Eliminar sesión",
++  "delete.session.title": "Eliminar sesión",
++  "delete.session.desc": "Elimina permanentemente el registro de sesión de “{title}”. Esto no se puede deshacer. Cualquier trabajo en curso se detendrá primero.",
++  "delete.session.descCurrent": "Elimina permanentemente el registro de la sesión “{title}” y cambia a la sesión vecina. Esta acción no se puede deshacer. El trabajo en curso se detendrá primero.",
++  "delete.session.action": "Eliminar",
++  "delete.session.pending": "Eliminando sesión…",
++  "toast.sessionDeleted": "Sesión eliminada",
++  "toast.sessionDeleteFailed": "No se pudo eliminar la sesión",
++  "toast.sessionDeleteFailedReason": "No se pudo eliminar la sesión: {reason}"
++}
+\ No newline at end of file

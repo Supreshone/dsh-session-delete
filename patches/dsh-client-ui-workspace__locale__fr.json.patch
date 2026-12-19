@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/fr.json
++++ b/dsh-client-ui-workspace/locale/fr.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "Interface de sélection d'espace de travail",
+     "description": "Sélectionnez l'espace de travail dans la barre latérale et la page de nouvelle session."
+-  }
+-}
++  },
++  "menu.deleteSession": "Supprimer la session",
++  "delete.session.title": "Supprimer la session",
++  "delete.session.desc": "Supprime définitivement le journal de la session « {title} ». Cette action est irréversible. Tout travail en cours sera d’abord arrêté.",
++  "delete.session.descCurrent": "Supprime définitivement le journal de la session “{title}” et bascule vers la session voisine. Action irréversible. Le travail en cours sera d’abord arrêté.",
++  "delete.session.action": "Supprimer",
++  "delete.session.pending": "Suppression de la session…",
++  "toast.sessionDeleted": "Session supprimée",
++  "toast.sessionDeleteFailed": "Échec de la suppression de la session",
++  "toast.sessionDeleteFailedReason": "Échec de la suppression de la session : {reason}"
++}
+\ No newline at end of file

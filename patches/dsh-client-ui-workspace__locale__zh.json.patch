@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/zh.json
++++ b/dsh-client-ui-workspace/locale/zh.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "工作区选择界面",
+     "description": "在侧栏和新会话页面中选择工作区。"
+-  }
+-}
++  },
++  "menu.deleteSession": "删除会话",
++  "delete.session.title": "删除会话",
++  "delete.session.desc": "将永久删除“{title}”的会话记录，此操作不可撤销。若会话仍有进行中的工作，将先停止全部工作再删除。",
++  "delete.session.descCurrent": "将永久删除“{title}”的会话记录并切换到邻近会话，此操作不可撤销。若会话仍有进行中的工作，将先停止全部工作再删除。",
++  "delete.session.action": "删除",
++  "delete.session.pending": "正在删除会话…",
++  "toast.sessionDeleted": "会话已删除",
++  "toast.sessionDeleteFailed": "删除会话失败",
++  "toast.sessionDeleteFailedReason": "删除会话失败：{reason}"
++}
+\ No newline at end of file

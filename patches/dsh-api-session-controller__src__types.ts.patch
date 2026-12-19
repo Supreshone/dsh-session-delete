@@ -1,0 +1,19 @@
+--- a/dsh-api-session-controller/src/types.ts
++++ b/dsh-api-session-controller/src/types.ts
+@@ -370,6 +370,16 @@
+ /** Receipt after cancellation is admitted to the live Agent. */
+ export interface SessionCancelValue {
+   readonly accepted: true
++}
++
++/** Permanent Session deletion request. */
++export interface SessionDeleteRequest {
++  readonly sessionId: SessionId
++}
++
++/** Receipt after the Session log and registrations are removed. */
++export interface SessionDeleteValue {
++  readonly deleted: true
+ }
+ 
+ /** Request to open one path prepared by a Session-aware caller on the Host desktop. */

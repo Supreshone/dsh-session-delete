@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/ja.json
++++ b/dsh-client-ui-workspace/locale/ja.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "ワークスペース選択 UI",
+     "description": "サイドバーと新規セッションページでワークスペースを選択します。"
+-  }
+-}
++  },
++  "menu.deleteSession": "セッションを削除",
++  "delete.session.title": "セッションを削除",
++  "delete.session.desc": "「{title}」のセッションログを完全に削除します。この操作は元に戻せません。実行中の作業は先に停止されます。",
++  "delete.session.descCurrent": "「{title}」のセッション記録を完全に削除し、隣のセッションに切り替えます。この操作は元に戻せません。実行中の作業は先に停止されます。",
++  "delete.session.action": "削除",
++  "delete.session.pending": "セッションを削除中…",
++  "toast.sessionDeleted": "セッションを削除しました",
++  "toast.sessionDeleteFailed": "セッションの削除に失敗しました",
++  "toast.sessionDeleteFailedReason": "セッションの削除に失敗しました：{reason}"
++}
+\ No newline at end of file

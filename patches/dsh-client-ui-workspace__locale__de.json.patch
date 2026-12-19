@@ -1,0 +1,20 @@
+--- a/dsh-client-ui-workspace/locale/de.json
++++ b/dsh-client-ui-workspace/locale/de.json
+@@ -2,5 +2,14 @@
+   "meta": {
+     "title": "Schnittstelle zur Arbeitsbereichsauswahl",
+     "description": "Wählen Sie den Arbeitsbereich in der Seitenleiste und auf der Seite „Neue Sitzung“ aus."
+-  }
+-}
++  },
++  "menu.deleteSession": "Sitzung löschen",
++  "delete.session.title": "Sitzung löschen",
++  "delete.session.desc": "Löscht das Sitzungsprotokoll von „{title}“ endgültig. Dies kann nicht rückgängig gemacht werden. Laufende Arbeiten werden zuerst gestoppt.",
++  "delete.session.descCurrent": "Löscht das Sitzungsprotokoll von „{title}“ endgültig und wechselt zur Nachbarsitzung. Dies kann nicht rückgängig gemacht werden. Laufende Arbeit wird zuerst gestoppt.",
++  "delete.session.action": "Löschen",
++  "delete.session.pending": "Sitzung wird gelöscht…",
++  "toast.sessionDeleted": "Sitzung gelöscht",
++  "toast.sessionDeleteFailed": "Sitzung konnte nicht gelöscht werden",
++  "toast.sessionDeleteFailedReason": "Sitzung konnte nicht gelöscht werden: {reason}"
++}
+\ No newline at end of file
